@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Which model is better?</h2>
+<p>All models were tested on the same 214 days of 2024. The baseline just says tomorrow will be the same as today.</p>
+
+<table>
+  <tr><th>Model</th><th>Error in 2023</th><th>Error in 2024</th><th>Bad days caught</th></tr>
+  <tr><td>Baseline</td><td>23.7</td><td>20.6</td><td>88%</td></tr>
+  <tr><td>Linear regression</td><td>20.4</td><td>18.3</td><td>85%</td></tr>
+  <tr><td>LightGBM</td><td>22.5</td><td>17.4</td><td>87%</td></tr>
+  <tr><td>LSTM (average of 5 runs)</td><td>21.1</td><td>17.6</td><td>87%</td></tr>
+</table>
+<p class="note">Error is the average error (MAE) in µg/m³. 2023 was used for validation and 2024 for the final test. A bad day is above 65 µg/m³.</p>
+
+<p>All three models have a smaller average error than the baseline, but they are close to each other and no one is clearly the best. They also don't catch more bad days than the baseline.</p>
+<p>This site uses linear regression. It had the smallest error on the 2023 validation data, and it is the easiest to explain.</p>
+
+{% endblock %}

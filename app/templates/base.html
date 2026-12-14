@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dhaka Air Quality</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Dhaka Air Quality</h1>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/predict">Predict</a>
+      <a href="/models">Models</a>
+    </nav>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    Past data from the Darussalam station, not a live forecast.<br>
+    PM2.5: <a href="https://data.mendeley.com/datasets/hwmzyh5w4w/1">CAMS-BD</a> by Ansari and Rafi (CC BY 4.0).
+    Weather: <a href="https://data.mendeley.com/datasets/htz4fhttr4/1">Dhaka Division CAMS-ERA5</a> by Abdur Rahman, Das, Riya and Nakib (CC BY 4.0).
+    Both were cleaned and averaged.
+  </footer>
+</body>
+</html>

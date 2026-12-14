@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Predict the next day</h2>
+<p>Pick a day in 2024. The model uses that day and the days before it to predict the next day. It was trained on data up to 2022, so it has never seen these days.</p>
+
+<form>
+  <label for="date">Day:</label>
+  <input type="date" name="date" id="date" value="{{ chosen }}" min="{{ first }}" max="{{ last }}">
+  <button>Predict</button>
+</form>
+
+{% if day %}
+
+<h3>{{ tomorrow.strftime("%d %B %Y") }}</h3>
+<table>
+  <tr><td>Predicted PM2.5</td><td><b>{{ "%.0f"|format(predicted) }} µg/m³</b></td></tr>
+  <tr><td>Real PM2.5</td><td><b>{{ "%.0f"|format(day["tomorrow"]) }} µg/m³</b></td></tr>
+  <tr><td>Error</td><td>{{ "%.0f"|format(error) }} µg/m³</td></tr>
+</table>
+
+{% if predicted > 65 %}
+<p class="bad">Warning: the prediction is above the Bangladesh limit (65 µg/m³).</p>
+{% else %}
+<p class="ok">The prediction is not above the Bangladesh limit (65 µg/m³).</p>
+{% endif %}
+
+<h3>What the model saw</h3>
+<table>
+  <tr><td>PM2.5 on the chosen day</td><td>{{ "%.0f"|format(day["PM2.5"]) }} µg/m³</td></tr>
+  <tr><td>PM2.5 one day before</td><td>{{ "%.0f"|format(day["yesterday"]) }} µg/m³</td></tr>
+  <tr><td>PM2.5 two days before</td><td>{{ "%.0f"|format(day["two_days_ago"]) }} µg/m³</td></tr>
+  <tr><td>Average of the last 7 days</td><td>{{ "%.0f"|format(day["last_7_days"]) }} µg/m³</td></tr>
+  <tr><td>Temperature</td><td>{{ "%.1f"|format(day["temperature"]) }} °C</td></tr>
+  <tr><td>Humidity</td><td>{{ "%.0f"|format(day["humidity"]) }} %</td></tr>
+  <tr><td>Wind speed</td><td>{{ "%.1f"|format(day["wind_speed"]) }} m/s</td></tr>
+</table>
+<p class="note">It also uses the wind direction and the time of year.</p>
+
+{% else %}
+<p class="bad">There is not enough data for this day. Please try another one.</p>
+{% endif %}
+
+{% endblock %}

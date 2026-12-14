@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+
+<p>PM2.5 is fine dust that can go deep into the lungs. This site shows how much of it was in the air at Darussalam, Dhaka, from November 2012 to December 2024.</p>
+
+<ul>
+  <li>Winter is about 5 times worse than the monsoon.</li>
+  <li>99% of days were above the WHO limit (15 µg/m³).</li>
+  <li>Half of the days were above the Bangladesh limit (65 µg/m³).</li>
+</ul>
+
+<h2>By month</h2>
+<div class="chart"><canvas id="monthChart"></canvas></div>
+
+<h2>By hour</h2>
+<form>
+  <label for="month">Month:</label>
+  <select name="month" id="month">
+    {% for name in months %}
+    <option value="{{ loop.index }}" {% if loop.index == month %}selected{% endif %}>{{ name }}</option>
+    {% endfor %}
+  </select>
+  <button>Show</button>
+</form>
+<div class="chart"><canvas id="hourChart"></canvas></div>
+
+<h2>By year</h2>
+<div class="chart"><canvas id="yearChart"></canvas></div>
+<p class="note">2012, 2016, 2019 and 2021 are left out because too many days are missing.</p>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+  const months = {{ months | tojson }};
+  const charts = {{ charts | tojson }};
+  const hours = {{ hours | tojson }};
+
+  const options = {
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false } },
+      y: { beginAtZero: true, title: { display: true, text: "Average PM2.5 (µg/m³)" } }
+    }
+  };
+
+  new Chart("monthChart", {
+    type: "bar",
+    data: {
+      labels: months.map(m => m.slice(0, 3)),
+      datasets: [{ label: "PM2.5", data: charts.months, backgroundColor: "#257de0" }]
+    },
+    options: options
+  });
+
+  new Chart("hourChart", {
+    type: "line",
+    data: {
+      labels: hours.map((value, hour) => hour + ":00"),
+      datasets: [{ label: "PM2.5", data: hours, borderColor: "#257de0", backgroundColor: "#257de0" }]
+    },
+    options: options
+  });
+
+  new Chart("yearChart", {
+    type: "bar",
+    data: {
+      labels: charts.years,
+      datasets: [{ label: "PM2.5", data: charts.year_values, backgroundColor: "#257de0" }]
+    },
+    options: options
+  });
+</script>
+
+{% endblock %}
