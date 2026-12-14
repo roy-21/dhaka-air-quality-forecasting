@@ -2,7 +2,7 @@
 
 Analysis of air pollution in Dhaka, Bangladesh, and next-day PM2.5 forecasting from 12 years of ground-station measurements. It includes four notebooks and a small Flask web app.
 
-The web app shows past data. It is not a live forecast.
+**Web app:** https://dhaka-air-quality-forecasting.vercel.app (past data, not a live forecast)
 
 ## Questions
 
