@@ -1,5 +1,6 @@
 import json
 import os
+import random
 from datetime import date, timedelta
 
 from flask import Flask, render_template, request
@@ -36,16 +37,18 @@ def home():
 def predict_page():
     chosen = request.args.get("date", "2024-01-10")
     first, last = min(days), max(days)
+    random_day = random.choice(list(days))
 
     if chosen not in days:
-        return render_template("predict.html", chosen=chosen, first=first, last=last, day=None)
+        return render_template("predict.html", chosen=chosen, first=first, last=last,
+                               random_day=random_day, day=None)
 
     day = days[chosen]
     tomorrow = date.fromisoformat(chosen) + timedelta(days=1)
     predicted = predict(day)
 
-    return render_template("predict.html", chosen=chosen, first=first, last=last, day=day,
-                           tomorrow=tomorrow, predicted=predicted,
+    return render_template("predict.html", chosen=chosen, first=first, last=last,
+                           random_day=random_day, day=day, tomorrow=tomorrow, predicted=predicted,
                            error=abs(predicted - day["tomorrow"]))
 
 

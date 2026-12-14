@@ -1,73 +1,86 @@
 {% extends "base.html" %}
 {% block content %}
 
-<p>PM2.5 is fine dust that can go deep into the lungs. This site shows how much of it was in the air at Darussalam, Dhaka, from November 2012 to December 2024.</p>
+<div class="top">
+  <div class="wrap">
+    <h1>How bad is the air in Dhaka?</h1>
+    <p>PM2.5 is fine dust that can go deep into the lungs. This is 12 years of it, measured at Darussalam from November 2012 to December 2024.</p>
 
-<ul>
-  <li>Winter is about 5 times worse than the monsoon.</li>
-  <li>99% of days were above the WHO limit (15 µg/m³).</li>
-  <li>Half of the days were above the Bangladesh limit (65 µg/m³).</li>
-</ul>
+    <div class="numbers">
+      <div><b>99%</b> of days were above the WHO limit (15 µg/m³)</div>
+      <div><b>5x</b> as much PM2.5 in winter as in the monsoon</div>
+      <div><b>Half</b> of the days were above the Bangladesh limit (65 µg/m³)</div>
+    </div>
+  </div>
+</div>
 
-<h2>By month</h2>
-<div class="chart"><canvas id="monthChart"></canvas></div>
+<main class="wrap">
+  <section>
+    <h2>Winter is the worst time</h2>
+    <p class="note">Average PM2.5 by month, in µg/m³. Red months are above 65.</p>
+    <div class="chart"><canvas id="monthChart"></canvas></div>
+  </section>
 
-<h2>By hour</h2>
-<form>
-  <label for="month">Month:</label>
-  <select name="month" id="month">
-    {% for name in months %}
-    <option value="{{ loop.index }}" {% if loop.index == month %}selected{% endif %}>{{ name }}</option>
-    {% endfor %}
-  </select>
-  <button>Show</button>
-</form>
-<div class="chart"><canvas id="hourChart"></canvas></div>
+  <section id="hours">
+    <h2>The afternoon is the cleanest</h2>
+    <form action="/#hours">
+      <label for="month">Average PM2.5 by hour in</label>
+      <select name="month" id="month" onchange="this.form.submit()">
+        {% for name in months %}
+        <option value="{{ loop.index }}" {% if loop.index == month %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    <div class="chart"><canvas id="hourChart"></canvas></div>
+  </section>
 
-<h2>By year</h2>
-<div class="chart"><canvas id="yearChart"></canvas></div>
-<p class="note">2012, 2016, 2019 and 2021 are left out because too many days are missing.</p>
+  <section>
+    <h2>It is not getting better</h2>
+    <p class="note">Average PM2.5 by year, in µg/m³. 2012, 2016, 2019 and 2021 are left out because too many days are missing.</p>
+    <div class="chart"><canvas id="yearChart"></canvas></div>
+  </section>
+</main>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
   const months = {{ months | tojson }};
   const charts = {{ charts | tojson }};
   const hours = {{ hours | tojson }};
 
-  const options = {
-    maintainAspectRatio: false,
-    plugins: { legend: { display: false } },
-    scales: {
-      x: { grid: { display: false } },
-      y: { beginAtZero: true, title: { display: true, text: "Average PM2.5 (µg/m³)" } }
-    }
+  const scales = {
+    x: { grid: { display: false } },
+    y: { beginAtZero: true }
   };
 
   new Chart("monthChart", {
     type: "bar",
     data: {
       labels: months.map(m => m.slice(0, 3)),
-      datasets: [{ label: "PM2.5", data: charts.months, backgroundColor: "#257de0" }]
+      datasets: [{
+        label: "PM2.5",
+        data: charts.months,
+        backgroundColor: charts.months.map(value => value > 65 ? red : blue),
+        borderRadius: 4
+      }]
     },
-    options: options
+    options: { scales: scales }
   });
 
   new Chart("hourChart", {
     type: "line",
     data: {
       labels: hours.map((value, hour) => hour + ":00"),
-      datasets: [{ label: "PM2.5", data: hours, borderColor: "#257de0", backgroundColor: "#257de0" }]
+      datasets: [{ label: "PM2.5", data: hours, borderColor: blue, backgroundColor: "#1c82b022", fill: true, tension: 0.3, pointRadius: 0, pointHitRadius: 20 }]
     },
-    options: options
+    options: { scales: scales }
   });
 
   new Chart("yearChart", {
     type: "bar",
     data: {
       labels: charts.years,
-      datasets: [{ label: "PM2.5", data: charts.year_values, backgroundColor: "#257de0" }]
+      datasets: [{ label: "PM2.5", data: charts.year_values, backgroundColor: blue, borderRadius: 4 }]
     },
-    options: options
+    options: { scales: scales }
   });
 </script>
 

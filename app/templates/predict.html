@@ -1,44 +1,70 @@
 {% extends "base.html" %}
 {% block content %}
 
-<h2>Predict the next day</h2>
-<p>Pick a day in 2024. The model uses that day and the days before it to predict the next day. It was trained on data up to 2022, so it has never seen these days.</p>
+<div class="top">
+  <div class="wrap">
+    <h1>Predict the next day</h1>
+    <p>Pick a day in 2024 and the model predicts the day after it. It was trained on data up to 2022, so it has never seen these days.</p>
 
-<form>
-  <label for="date">Day:</label>
-  <input type="date" name="date" id="date" value="{{ chosen }}" min="{{ first }}" max="{{ last }}">
-  <button>Predict</button>
-</form>
+    <form>
+      <input type="date" name="date" aria-label="Day" value="{{ chosen }}" min="{{ first }}" max="{{ last }}">
+      <button>Predict</button>
+      <a href="/predict?date={{ random_day }}">or try a random day</a>
+    </form>
+  </div>
+</div>
 
+<main class="wrap">
 {% if day %}
+  <section>
+    <h2>{{ tomorrow.strftime("%d %B %Y") }}</h2>
+    <div class="results">
+      <div class="{% if predicted > 65 %}bad{% else %}ok{% endif %}">
+        Predicted
+        <b>{{ "%.0f"|format(predicted) }}</b>
+        {% if predicted > 65 %}Above{% else %}Not above{% endif %} the Bangladesh limit (65)
+      </div>
+      <div>
+        Real
+        <b>{{ "%.0f"|format(day["tomorrow"]) }}</b>
+        The model was off by {{ "%.0f"|format(error) }} µg/m³
+      </div>
+    </div>
+    <div class="chart"><canvas id="dayChart"></canvas></div>
+  </section>
 
-<h3>{{ tomorrow.strftime("%d %B %Y") }}</h3>
-<table>
-  <tr><td>Predicted PM2.5</td><td><b>{{ "%.0f"|format(predicted) }} µg/m³</b></td></tr>
-  <tr><td>Real PM2.5</td><td><b>{{ "%.0f"|format(day["tomorrow"]) }} µg/m³</b></td></tr>
-  <tr><td>Error</td><td>{{ "%.0f"|format(error) }} µg/m³</td></tr>
-</table>
+  <section>
+    <h2>What the model saw</h2>
+    <table>
+      <tr><td>Average PM2.5 of the last 7 days</td><td>{{ "%.0f"|format(day["last_7_days"]) }} µg/m³</td></tr>
+      <tr><td>Temperature</td><td>{{ "%.1f"|format(day["temperature"]) }} °C</td></tr>
+      <tr><td>Humidity</td><td>{{ "%.0f"|format(day["humidity"]) }}%</td></tr>
+      <tr><td>Wind speed</td><td>{{ "%.1f"|format(day["wind_speed"]) }} m/s</td></tr>
+    </table>
+    <p class="note">It also uses PM2.5 of the chosen day and the two days before it, the wind direction and the time of year.</p>
+  </section>
 
-{% if predicted > 65 %}
-<p class="bad">Warning: the prediction is above the Bangladesh limit (65 µg/m³).</p>
+  <script>
+    new Chart("dayChart", {
+      type: "bar",
+      data: {
+        labels: ["2 days before", "1 day before", "Chosen day", "Predicted", "Real"],
+        datasets: [{
+          label: "PM2.5",
+          data: [{{ day["two_days_ago"] }}, {{ day["yesterday"] }}, {{ day["PM2.5"] }}, {{ predicted }}, {{ day["tomorrow"] }}],
+          backgroundColor: ["#b9c4ca", "#b9c4ca", "#b9c4ca", red, blue],
+          borderRadius: 4
+        }]
+      },
+      options: { scales: { x: { grid: { display: false } }, y: { beginAtZero: true, title: { display: true, text: "µg/m³" } } } }
+    });
+  </script>
 {% else %}
-<p class="ok">The prediction is not above the Bangladesh limit (65 µg/m³).</p>
+  <section>
+    <h2>No data for this day</h2>
+    <p>Some days in 2024 have too many missing values. Please try another one.</p>
+  </section>
 {% endif %}
-
-<h3>What the model saw</h3>
-<table>
-  <tr><td>PM2.5 on the chosen day</td><td>{{ "%.0f"|format(day["PM2.5"]) }} µg/m³</td></tr>
-  <tr><td>PM2.5 one day before</td><td>{{ "%.0f"|format(day["yesterday"]) }} µg/m³</td></tr>
-  <tr><td>PM2.5 two days before</td><td>{{ "%.0f"|format(day["two_days_ago"]) }} µg/m³</td></tr>
-  <tr><td>Average of the last 7 days</td><td>{{ "%.0f"|format(day["last_7_days"]) }} µg/m³</td></tr>
-  <tr><td>Temperature</td><td>{{ "%.1f"|format(day["temperature"]) }} °C</td></tr>
-  <tr><td>Humidity</td><td>{{ "%.0f"|format(day["humidity"]) }} %</td></tr>
-  <tr><td>Wind speed</td><td>{{ "%.1f"|format(day["wind_speed"]) }} m/s</td></tr>
-</table>
-<p class="note">It also uses the wind direction and the time of year.</p>
-
-{% else %}
-<p class="bad">There is not enough data for this day. Please try another one.</p>
-{% endif %}
+</main>
 
 {% endblock %}

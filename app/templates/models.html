@@ -1,19 +1,48 @@
 {% extends "base.html" %}
 {% block content %}
 
-<h2>Which model is better?</h2>
-<p>All models were tested on the same 214 days of 2024. The baseline just says tomorrow will be the same as today.</p>
+<div class="top">
+  <div class="wrap">
+    <h1>Which model is better?</h1>
+    <p>All of them were tested on the same 214 days of 2024. The baseline just says tomorrow will be the same as today, so a useful model has to beat it.</p>
+  </div>
+</div>
 
-<table>
-  <tr><th>Model</th><th>Error in 2023</th><th>Error in 2024</th><th>Bad days caught</th></tr>
-  <tr><td>Baseline</td><td>23.7</td><td>20.6</td><td>88%</td></tr>
-  <tr><td>Linear regression</td><td>20.4</td><td>18.3</td><td>85%</td></tr>
-  <tr><td>LightGBM</td><td>22.5</td><td>17.4</td><td>87%</td></tr>
-  <tr><td>LSTM (average of 5 runs)</td><td>21.1</td><td>17.6</td><td>87%</td></tr>
-</table>
-<p class="note">Error is the average error (MAE) in µg/m³. 2023 was used for validation and 2024 for the final test. A bad day is above 65 µg/m³.</p>
+<main class="wrap">
+  <section>
+    <h2>Average error in 2024</h2>
+    <p class="note">In µg/m³. Shorter is better.</p>
+    <div class="chart small"><canvas id="modelChart"></canvas></div>
+  </section>
 
-<p>All three models have a smaller average error than the baseline, but they are close to each other and no one is clearly the best. They also don't catch more bad days than the baseline.</p>
-<p>This site uses linear regression. It had the smallest error on the 2023 validation data, and it is the easiest to explain.</p>
+  <section>
+    <h2>All results</h2>
+    <table>
+      <tr><th>Model</th><th>Error in 2023</th><th>Error in 2024</th><th>Bad days caught</th></tr>
+      <tr><td>Baseline</td><td>23.7</td><td>20.6</td><td>88%</td></tr>
+      <tr class="used"><td>Linear regression</td><td>20.4</td><td>18.3</td><td>85%</td></tr>
+      <tr><td>LightGBM</td><td>22.5</td><td>17.4</td><td>87%</td></tr>
+      <tr><td>LSTM (average of 5 runs)</td><td>21.1</td><td>17.6</td><td>87%</td></tr>
+    </table>
+    <p class="note">2023 was used for validation and 2024 for the final test. A bad day is above 65 µg/m³.</p>
+  </section>
+
+  <section>
+    <h2>Why this site uses linear regression</h2>
+    <p>It had the smallest error on the 2023 validation data, and it is the easiest to explain.</p>
+    <p>All three models beat the baseline on average error, but they are close to each other and none is clearly the best. They also don't catch more bad days than the baseline.</p>
+  </section>
+</main>
+
+<script>
+  new Chart("modelChart", {
+    type: "bar",
+    data: {
+      labels: ["Baseline", "Linear regression", "LightGBM", "LSTM"],
+      datasets: [{ label: "Average error", data: [20.6, 18.3, 17.4, 17.6], backgroundColor: ["#b9c4ca", blue, blue, blue], borderRadius: 4 }]
+    },
+    options: { indexAxis: "y", scales: { x: { beginAtZero: true }, y: { grid: { display: false } } } }
+  });
+</script>
 
 {% endblock %}

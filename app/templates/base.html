@@ -4,27 +4,39 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dhaka Air Quality</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&display=swap">
   <link rel="stylesheet" href="/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script>
+    Chart.defaults.font.family = "Barlow, Arial, sans-serif";
+    Chart.defaults.font.size = 13;
+    Chart.defaults.maintainAspectRatio = false;
+    Chart.defaults.plugins.legend.display = false;
+    const blue = "#1c82b0";
+    const red = "#cf5532";
+  </script>
 </head>
 <body>
   <header>
-    <h1>Dhaka Air Quality</h1>
-    <nav>
-      <a href="/">Home</a>
-      <a href="/predict">Predict</a>
-      <a href="/models">Models</a>
-    </nav>
+    <div class="wrap">
+      <a class="logo" href="/">Dhaka Air Quality</a>
+      <nav>
+        <a href="/" {% if request.path == "/" %}class="active"{% endif %}>Home</a>
+        <a href="/predict" {% if request.path == "/predict" %}class="active"{% endif %}>Predict</a>
+        <a href="/models" {% if request.path == "/models" %}class="active"{% endif %}>Models</a>
+      </nav>
+    </div>
   </header>
 
-  <main>
-    {% block content %}{% endblock %}
-  </main>
+  {% block content %}{% endblock %}
 
   <footer>
-    Past data from the Darussalam station, not a live forecast.<br>
-    PM2.5: <a href="https://data.mendeley.com/datasets/hwmzyh5w4w/1">CAMS-BD</a> by Ansari and Rafi (CC BY 4.0).
-    Weather: <a href="https://data.mendeley.com/datasets/htz4fhttr4/1">Dhaka Division CAMS-ERA5</a> by Abdur Rahman, Das, Riya and Nakib (CC BY 4.0).
-    Both were cleaned and averaged.
+    <div class="wrap">
+      Past data from the Darussalam station, not a live forecast.<br>
+      PM2.5: <a href="https://data.mendeley.com/datasets/hwmzyh5w4w/1">CAMS-BD</a> by Ansari and Rafi (CC BY 4.0).
+      Weather: <a href="https://data.mendeley.com/datasets/htz4fhttr4/1">Dhaka Division CAMS-ERA5</a> by Abdur Rahman, Das, Riya and Nakib (CC BY 4.0).
+      Both were cleaned and averaged.
+    </div>
   </footer>
 </body>
 </html>
