@@ -106,3 +106,13 @@ To deploy it on Vercel, import this repository and set the Root Directory to `ap
 ## License
 
 The code is under the Apache 2.0 license (see `LICENSE`). The two datasets have their own license (CC BY 4.0).
+
+## Author
+
+**Sojib Chandra Roy**
+
+Open to research and job positions.
+
+- Email: [rcsojib.cse1@gmail.com](mailto:rcsojib.cse1@gmail.com)
+- Phone: +880 1312-026018
+- GitHub: [roy-21](https://github.com/roy-21)
