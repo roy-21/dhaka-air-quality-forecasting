@@ -1,8 +1,8 @@
 # Dhaka Air Quality Forecasting
 
-Analysis of air pollution in Dhaka, Bangladesh, and next-day PM2.5 forecasting from ground-station measurements.
+Analysis of air pollution in Dhaka, Bangladesh, and next-day PM2.5 forecasting from 12 years of ground-station measurements. It includes four notebooks and a small Flask web app.
 
-> **Status:** in progress. Results will be added as each stage is completed.
+The web app shows past data. It is not a live forecast.
 
 ## Questions
 
@@ -21,13 +21,14 @@ It contains hourly observations from Continuous Air Monitoring Stations run by t
 
 Weather comes from a second dataset: [District-Level CAMS Forecast-ERA5 dataset for Dhaka Division](https://data.mendeley.com/datasets/htz4fhttr4/1) by Md Abdur Rahman, Shabbo Das, Rokshana Akter Riya and Md. Fatin Nibbrash Nakib (CC BY 4.0). It provides hourly ERA5 temperature, humidity and wind for Dhaka district from July 2015. These are model estimates, not station measurements, and the PM values in that dataset are not used here.
 
-## Findings so far
+## Findings
 
-All numbers are for the Darussalam station, November 2012 to December 2024.
+All numbers are for the Darussalam station, November 2012 to December 2024. The wind result starts in July 2015, when the weather data starts.
 
 - Winter PM2.5 averages about 180 µg/m³, 5 times the monsoon level (about 35 µg/m³).
 - 99% of days are above the WHO 24-hour guideline (15 µg/m³), and half are above the Bangladesh standard (65 µg/m³).
 - PM2.5 is lowest around 4 pm and high at night.
+- There is no sign of improvement: 2022, 2023 and 2024 are the highest of the 9 years with enough data.
 - The 2020 lockdown period was lower than 2018 and 2019, but about the same as 2015-2017, so its effect is not clear.
 - Low wind goes with higher pollution: winter days with low wind average about 204 µg/m³, and days with high wind about 161 µg/m³.
 
@@ -35,7 +36,7 @@ All numbers are for the Darussalam station, November 2012 to December 2024.
 
 ## Model results
 
-Task: at the end of a day, predict the next day's average PM2.5 at Darussalam. Trained on data up to 2022, with 2023 for validation and 2024 for the final test (214 days with complete data). The baseline says tomorrow will be the same as today.
+Task: at the end of a day, predict the next day's average PM2.5 at Darussalam. Trained on data from July 2015 to 2022, with 2023 for validation and 2024 for the final test (214 days with complete data). The baseline says tomorrow will be the same as today.
 
 | Method | Validation MAE (2023) | Test MAE (2024) | Test RMSE (2024) | Bad days caught | Correct warnings |
 |---|---|---|---|---|---|
@@ -52,14 +53,19 @@ MAE and RMSE are in µg/m³. A bad day is above 65 µg/m³, and the last two col
 
 ![Real and predicted PM2.5 in 2024](reports/figures/model_test_2024.png)
 
-## Planned approach
+## How it works
 
-- **Cleaning:** merge the yearly Excel files, standardise station names and units, and report missing data.
-- **Analysis:** compare the same stations across years, so that changes in station coverage are not mistaken for pollution trends.
-- **Models:** persistence baseline, linear regression, LightGBM/XGBoost, and an LSTM for comparison.
-- **Evaluation:** MAE and RMSE on a held-out later period. Data is split by time, never shuffled.
-- **Explanation:** SHAP values for the main model.
-- **Web app:** Flask, made to run on Vercel. It uses the linear regression, which was the best on validation.
+1. **Cleaning** (`01_data_cleaning.ipynb`): fix the dates, remove bad values and make daily averages. A day needs at least 18 hours of PM2.5.
+2. **Analysis** (`02_analysis.ipynb`): month, season, year, hour, limits, the 2020 lockdown and weather. One station is used, so that a change of station does not look like a trend.
+3. **Models** (`03_models.ipynb`): baseline, linear regression and LightGBM, with SHAP to see what LightGBM uses. The inputs are PM2.5 of the last days, today's weather and the time of year. Data is split by time, never shuffled.
+4. **LSTM** (`04_lstm.ipynb`): a neural network on the last 7 days, for comparison.
+5. **Web app** (`app/`): made with Flask. It uses linear regression, which was the best on validation and is the easiest to explain.
+
+## Limits
+
+- The results are for one station, not for all of Dhaka.
+- Many days are missing. The 2024 test has only 214 days.
+- The weather is modelled, has no rain data and is published a few days late, so a live forecast would need another weather source.
 
 ## Project structure
 
@@ -90,8 +96,13 @@ Run the notebooks in order, starting with `01_data_cleaning.ipynb`. Notebooks 3 
 To run the web app:
 
 ```
-python src/make_app_data.py
 python app/app.py
 ```
 
-Then open http://127.0.0.1:5000.
+Then open http://127.0.0.1:5000. The data files of the app are already in `app/data/`. To make them again after notebook 1, run `python src/make_app_data.py`.
+
+To deploy it on Vercel, import this repository and set the Root Directory to `app`.
+
+## License
+
+The code is under the Apache 2.0 license (see `LICENSE`). The two datasets have their own license (CC BY 4.0).

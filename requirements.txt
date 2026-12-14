@@ -3,10 +3,8 @@ numpy
 openpyxl
 pyarrow
 matplotlib
-seaborn
 scikit-learn
 lightgbm
-xgboost
 shap
 jupyter
 flask
